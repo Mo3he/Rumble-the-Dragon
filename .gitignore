@@ -1,0 +1,5 @@
+*.eap
+*.o
+build/
+.DS_Store
+.claude/

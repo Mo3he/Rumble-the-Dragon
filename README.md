@@ -1,0 +1,79 @@
+# Rumble the Dragon
+
+A game for Axis devices that helps children keep the noise down. Rumble the dragon is asleep in the device. Get too loud and he stirs, wakes up, and asks for softer voices. Go quiet again and you earn a rainbow.
+
+<img src="docs/img/asleep.png" alt="The app's page: Rumble is fast asleep, above a graph of the last hour's noise" width="560">
+
+> This is an independent project. It is not made, endorsed or supported by Axis Communications AB.
+
+## How the game works
+
+| What happens | What Rumble does |
+| --- | --- |
+| Noise passes 70, 76 or 82 dB | The light changes at once, a stronger color for each level |
+| It stays that loud for 15 seconds | He speaks: stirring, waking up, or wide awake |
+| Below 66 dB for 30 seconds after a warning | A rainbow and a thank you |
+| 25 minutes of calm play | A surprise rainbow. An empty room earns nothing |
+
+- He has 24 lines, picked at random, and uses every line in a group before repeating one.
+- He ignores his own voice, and does not nag when noise simply continues: one reminder every 3 minutes at most.
+- He plays from 07:00 to 20:00. The levels, times and volume are all settings.
+- A light the device already shows, such as an air quality color, comes back when the game's light ends.
+
+## What you need
+
+- An Axis device with a **microphone, speaker and signaling light**, a 64-bit processor (`aarch64`) and AXIS OS 12.10 or later.
+- It is made for and tested on the **AXIS D6310 Air Quality Sensor** with AXIS OS 13.0. Other models have not been tried.
+
+## Install
+
+1. Install the `.eap` file under **Apps** in the device's web page, and start it.
+2. Open the app. If the device needs setting up, two buttons show at the top:
+   - **Noise readings: Turn on** turns on Sound pressure level in the device's audio analytics, with a reading every 5 seconds.
+   - **Dragon lights: Add** adds 8 light profiles whose names start with "Dragon".
+
+   <img src="docs/img/setup.png" alt="The two setup buttons" width="480">
+
+3. Start with the volume low and raise it until it suits the room.
+
+The app never changes the device's settings by itself, only when you press one of those buttons. Removing the app leaves both changes in place.
+
+## Showrooms and shared spaces
+
+Turn on **Play only when someone moved recently** and Rumble stays quiet and dark until the device's motion sensor sees someone, so background noise in an empty room does not set him off. He keeps playing for 5 minutes after the last movement, or as long as you choose, because motion sensors can miss people who stand still. This is off by default.
+
+<img src="docs/img/showroom.png" alt="The showroom option" width="480">
+
+## Pause and Home Assistant
+
+**Pause for music or TV** is silent and ends by itself after 3 hours.
+
+With an MQTT broker entered on the settings page, the game appears in Home Assistant by itself: switches for the game and the pause, and sensors for Rumble's mood, the noise level and today's stars. The topics are under `dragon_game/<serial number>/`.
+
+## Privacy
+
+The app reads noise levels in dB from the device. It does not record, store or send any sound, and it needs no internet connection.
+
+## Build and test
+
+Building needs Docker or Podman:
+
+```sh
+./build.sh
+```
+
+The tests of the game's rules need only a C compiler:
+
+```sh
+tests/run.sh
+```
+
+`tests/app.sh` runs the whole app on your computer with a pretend device, and serves the settings page at <http://localhost:8099/index.html>. Run `./build.sh` first.
+
+## Website
+
+The site in `docs` is plain HTML. To publish it with GitHub Pages, choose **Deploy from a branch**, `main` and `/docs` in the repository settings.
+
+## License
+
+The code is under the [BSD 3-Clause License](LICENSE). The **audio clips** in `app/clips`, `app/html/clips` and `docs/audio` are not: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).

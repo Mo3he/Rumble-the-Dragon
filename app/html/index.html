@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rumble the Dragon</title>
+<style>
+:root{--bg:#f3f5f1;--card:#fff;--ink:#1f2a24;--soft:#5b6a61;--line:#d9e0da;--green:#2f7d4f;--l1:#2f6fd0;--l2:#8a4fc7;--l3:#b3307a;--bad:#a8321f;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#141a17;--card:#1e2622;--ink:#e7eee9;--soft:#9fb0a6;--line:#34403a;--green:#5fbf86;--l1:#7aa9f5;--l2:#bd8ff0;--l3:#f07ab5;--bad:#ff9a87;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:20px 16px 90px}
+section,.top{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px;margin-bottom:16px}
+h1{font-size:15px;font-weight:600;color:var(--soft);margin:0}
+h2{font-size:18px;margin:0 0 12px}
+.now{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.now svg{width:120px;height:90px;flex:none}
+#state{font-size:28px;font-weight:700;line-height:1.2}
+#sub{color:var(--soft)}
+.btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.main{background:var(--green);border-color:var(--green);color:#fff}
+@media (prefers-color-scheme:dark){button.main{color:#0c1a12}}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--l1);outline-offset:2px}
+.facts{display:flex;gap:4px 22px;flex-wrap:wrap;margin-top:14px;color:var(--soft)}
+.facts b{color:var(--ink);font-variant-numeric:tabular-nums}
+#chart{width:100%;height:150px;display:block}
+.row{display:grid;grid-template-columns:1fr auto;gap:4px 14px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
+.row:first-of-type{border-top:0}
+.row small{display:block;color:var(--soft);font-size:14px;line-height:1.4}
+input[type=number],input[type=time],input[type=text],input[type=password]{font:inherit;min-height:42px;padding:6px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:120px}
+input.wide{width:210px;max-width:52vw}
+input[type=checkbox]{width:24px;height:24px;accent-color:var(--green)}
+input[type=range]{width:170px;accent-color:var(--green)}
+.key{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:7px}
+details{border-top:1px solid var(--line);padding:8px 0}
+summary{cursor:pointer;font-weight:600;min-height:32px}
+.line{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;padding:6px 0}
+.line button{min-height:40px;padding:4px 12px;font-weight:500}
+#bar{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);padding:10px 16px;display:flex;gap:12px;justify-content:center;align-items:center}
+[hidden]{display:none!important}
+.warn{color:var(--bad);font-weight:600}
+.warn:empty{display:none}
+#msg{min-height:1.5em}
+</style>
+</head>
+<body>
+<main>
+<div class="top">
+  <h1>Rumble the Dragon</h1>
+  <div class="now">
+    <svg viewBox="0 0 120 90" aria-hidden="true">
+      <path d="M12 74q-4-30 26-36 6-18 28-18 30 0 36 26 6 28-20 30H22q-8 0-10-2z" fill="#3f9d66"/>
+      <path d="M40 38l6-14 8 10 7-15 8 13 10-10 3 16" fill="#f2b84b"/>
+      <ellipse cx="88" cy="60" rx="19" ry="13" fill="#66bd88"/>
+      <circle cx="94" cy="57" r="2" fill="#1f2a24"/><circle cx="101" cy="58" r="2" fill="#1f2a24"/>
+      <path id="shut" d="M74 44q6 5 12 0" stroke="#1f2a24" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <g id="open" visibility="hidden"><circle cx="80" cy="43" r="7" fill="#fff"/><circle cx="82" cy="43" r="3.4" fill="#1f2a24"/></g>
+    </svg>
+    <div><div id="state" aria-live="polite">Loading</div><div id="sub"></div></div>
+  </div>
+  <div class="btns"><button id="power" class="main" disabled>Turn on</button><button id="pause" disabled>Pause</button></div>
+  <div class="facts"><span>Noise now <b id="leq">–</b></span><span>Warnings today <b id="warnings">–</b></span><span>Stars today <b id="stars">–</b></span></div>
+  <p class="warn" id="problem"></p>
+</div>
+
+<section id="setup" hidden><h2>Set up this device</h2>
+  <div class="row" id="needSound" hidden><span>Noise readings<small id="soundText"></small></span><button class="main" type="button" data-setup="setup_sound">Turn on</button></div>
+  <div class="row" id="needLight" hidden><span>Dragon lights<small id="lightText"></small></span><button class="main" type="button" data-setup="setup_lights">Add</button></div>
+</section>
+
+<section><h2>The last hour</h2>
+  <canvas id="chart" role="img" aria-label="Noise over the last hour against the three levels"></canvas>
+</section>
+
+<form id="form">
+<section><h2>How loud is too loud</h2>
+  <label class="row"><span><i class="key" style="background:var(--l1)"></i>Rumble stirs<small>A little too loud, dB</small></span><input type="number" data-g="level1" min="40" max="110"></label>
+  <label class="row"><span><i class="key" style="background:var(--l2)"></i>Rumble starts waking<small>Much too loud, dB</small></span><input type="number" data-g="level2" min="41" max="115"></label>
+  <label class="row"><span><i class="key" style="background:var(--l3)"></i>Rumble wakes up<small>Way too loud, dB</small></span><input type="number" data-g="level3" min="42" max="120"></label>
+  <label class="row"><span>How long before he speaks<small>Seconds of noise. Shorter bursts only change the light</small></span><input type="number" data-g="hold_secs" min="5" max="120"></label>
+  <label class="row"><span>Gap between warnings<small>Seconds</small></span><input type="number" data-g="gap_secs" min="20" max="3600"></label>
+</section>
+<section><h2>Rewards</h2>
+  <label class="row"><span>Quiet is below<small>dB, after a warning</small></span><input type="number" data-g="reward_db" min="35" max="110"></label>
+  <label class="row"><span>Stay quiet for<small>Seconds to earn a rainbow</small></span><input type="number" data-g="reward_secs" min="10" max="600"></label>
+  <label class="row"><span>Surprise rainbows<small>For playing calmly for a long time. An empty room earns nothing</small></span><input type="checkbox" data-g="surprise"></label>
+  <label class="row"><span>Calm play for a surprise<small>Minutes</small></span><input type="number" data-g="surprise_minutes" min="5" max="240"></label>
+  <label class="row"><span>Also use the motion sensor<small>Helps notice children who are playing very quietly</small></span><input type="checkbox" data-g="use_motion"></label>
+</section>
+<section><h2>Showrooms and shared spaces</h2>
+  <label class="row"><span>Play only when someone moved recently<small>Rumble stays quiet and dark until the motion sensor sees someone. Needs a device with a motion sensor</small></span><input type="checkbox" data-g="need_motion"></label>
+  <label class="row"><span>Keep playing for<small>Minutes after the last movement. Motion sensors can miss people who stand still, so don't make it too short</small></span><input type="number" data-g="motion_minutes" min="0.5" max="120" step="0.5"></label>
+</section>
+<section><h2>Sound, light and hours</h2>
+  <label class="row"><span>Volume <b id="vol"></b></span><input type="range" data-g="volume" min="0" max="100" step="5"></label>
+  <label class="row"><span>Voices</span><input type="checkbox" data-g="voices"></label>
+  <label class="row"><span>Lights</span><input type="checkbox" data-g="lights"></label>
+  <label class="row"><span>Starts at</span><input type="time" data-g="start"></label>
+  <label class="row"><span>Stops at</span><input type="time" data-g="end"></label>
+  <label class="row"><span>A pause lasts<small>Hours, then the game carries on by itself</small></span><input type="number" data-g="pause_hours" min="0.25" max="24" step="0.25"></label>
+</section>
+<section><h2>What they say</h2><p style="margin-top:0;color:var(--soft)">Untick a line to leave it out. Listen plays it here, not on the sensor.</p><div id="lines"></div></section>
+<section><h2>Home Assistant</h2>
+  <p id="mqtt" style="margin-top:0;color:var(--soft)"></p>
+  <label class="row"><span>Connect to MQTT<small>The game then appears in Home Assistant by itself</small></span><input type="checkbox" data-m="enabled"></label>
+  <label class="row"><span>Broker address</span><input class="wide" type="text" data-m="host" autocomplete="off" spellcheck="false"></label>
+  <label class="row"><span>Port</span><input type="number" data-m="port" min="1" max="65535"></label>
+  <label class="row"><span>User name</span><input class="wide" type="text" data-m="username" autocomplete="off" spellcheck="false"></label>
+  <label class="row"><span>Password</span><input class="wide" type="password" data-m="password" autocomplete="new-password"></label>
+  <label class="row"><span>Use TLS</span><input type="checkbox" data-m="use_tls"></label>
+  <label class="row"><span>Accept any certificate<small>Only for a broker with its own certificate</small></span><input type="checkbox" data-m="tls_insecure"></label>
+</section>
+<div id="bar" hidden><span id="msg" role="status">Unsaved changes</span><button class="main" id="save">Save</button></div>
+</form>
+</main>
+<script>
+const $=id=>document.getElementById(id), G=[...document.querySelectorAll('[data-g]')], M=[...document.querySelectorAll('[data-m]')];
+let S=null, lines=[], disabled=new Set(), last=null, dirty=false, player=new Audio();
+async function api(path,body){
+  const r=await fetch(path,body===undefined?{cache:'no-store'}:{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});
+  const t=await r.text(); let j=null; try{j=JSON.parse(t)}catch(e){}
+  if(!r.ok) throw new Error((j&&(j.error&&j.error.message||j.error||j.message))||t||'Error '+r.status);
+  return j;
+}
+const get=e=>e.type=='checkbox'?e.checked:e.type=='number'||e.type=='range'?Number(e.value):e.value;
+const put=(e,v)=>e.type=='checkbox'?e.checked=!!v:e.value=v??'';
+function mark(){dirty=true;$('bar').hidden=false;$('msg').textContent='Unsaved changes'}
+function fill(){
+  G.forEach(e=>put(e,S.game[e.dataset.g])); M.forEach(e=>put(e,S.mqtt[e.dataset.m]));
+  disabled=new Set(Array.isArray(S.game.disabled)?S.game.disabled:[]); showVol(); drawLines();
+}
+const showVol=()=>$('vol').textContent=document.querySelector('[data-g=volume]').value+'%';
+function drawLines(){
+  const names=['A little too loud','Much too loud','Way too loud','Reward','Surprise reward'];
+  $('lines').replaceChildren(...names.map((n,k)=>{
+    const d=document.createElement('details'), s=document.createElement('summary'); s.textContent=n; d.append(s);
+    for(const l of lines.filter(l=>l.kind==k)){
+      const row=document.createElement('div'); row.className='line';
+      const c=document.createElement('input'); c.type='checkbox'; c.checked=!disabled.has(l.id); c.id='c'+l.id;
+      c.onchange=()=>{c.checked?disabled.delete(l.id):disabled.add(l.id)};
+      const t=document.createElement('label'); t.htmlFor=c.id; t.textContent=l.text;
+      const b=document.createElement('button'); b.type='button'; b.textContent='Listen'; b.setAttribute('aria-label','Listen: '+l.text);
+      b.onclick=()=>{player.pause(); player=new Audio('clips/'+l.id+'.mp3'); player.play()};
+      row.append(c,t,b); d.append(row);
+    }
+    return d;
+  }));
+}
+const soundText={
+  off:'The game needs these to hear the room. Turns on Sound pressure level in this device\u2019s audio analytics, with a reading every 5 seconds.',
+  slow:'This device reports its noise level too rarely for the game. Changes Sound pressure level in its audio analytics to a reading every 5 seconds, which also affects anything else that uses those readings.',
+  failed:'That did not work. Turn on Sound pressure level under Audio analytics in this device\u2019s own pages, with a summary every 5 seconds.',
+  unsupported:'This device cannot measure sound pressure level, so the game cannot hear the room.'};
+const lightText={
+  missing:'Adds 8 light profiles whose names start with \u201cDragon\u201d. Profiles you already have stay as they are. The game works without them, but dark.',
+  failed:'That did not work. The device refused some of the light profiles.'};
+function setup(s){
+  const a=soundText[s.sound_setup], b=lightText[s.light_setup];
+  $('soundText').textContent=a||''; $('lightText').textContent=b||'';
+  $('needSound').hidden=!a; $('needLight').hidden=!b; $('setup').hidden=!a&&!b;
+  document.querySelector('[data-setup=setup_sound]').hidden=s.sound_setup=='unsupported';
+}
+document.querySelectorAll('[data-setup]').forEach(b=>b.onclick=async()=>{b.disabled=true;await control(b.dataset.setup);await new Promise(r=>setTimeout(r,2500));try{show(await api('status'))}catch(e){}b.disabled=false});
+function show(s){
+  last=s; setup(s);
+  $('state').textContent=s.status;
+  const m=s.pause_left_min, left=m>=60?`${Math.floor(m/60)} h ${Math.floor(m%60)} min`:`${Math.floor(m)} min`;
+  $('sub').textContent=!s.on?'The game is off.':s.paused?`Carries on by itself in ${left}.`:!s.in_hours?`Starts again at ${S?S.game.start:''}.`:s.state==3?'Plays when someone moves nearby.':s.state>=5&&s.state<=7?'Waiting for quiet voices.':'Listening for loud voices.';
+  $('power').textContent=s.on?'Turn off':'Turn on'; $('power').className=s.on?'':'main'; $('power').disabled=false;
+  $('pause').textContent=s.paused?'Carry on':'Pause for music or TV'; $('pause').disabled=!s.on;
+  $('leq').textContent=s.listening?Math.round(s.leq)+' dB':'–'; $('warnings').textContent=s.warnings; $('stars').textContent=s.rewards+s.surprises;
+  const awake=s.state>=5&&s.state<=7; $('open').setAttribute('visibility',awake?'visible':'hidden'); $('shut').setAttribute('visibility',awake?'hidden':'visible');
+  $('problem').textContent=[s.listening?'':s.sound_setup=='ok'?'Waiting for noise readings.':soundText[s.sound_setup]?'':'No noise readings yet.',s.speaker_ok?'':'Speaker: '+s.speaker+'.'].filter(Boolean).join(' ');
+  $('mqtt').textContent=s.mqtt_connected?'Connected.':S&&S.mqtt.enabled?'Not connected yet.':'Not set up.';
+  document.querySelector('[data-m=password]').placeholder=s.mqtt_password_set?'Saved':'';
+  draw(s.history);
+}
+function draw(h){
+  const c=$('chart'),r=devicePixelRatio||1,w=c.clientWidth,H=c.clientHeight; c.width=w*r;c.height=H*r;
+  const x=c.getContext('2d'); x.scale(r,r); const css=getComputedStyle(document.documentElement), v=n=>css.getPropertyValue(n).trim();
+  if(!S) return;
+  const lo=30,hi=Math.max(95,S.game.level3+8),y=d=>H-20-(Math.min(hi,Math.max(lo,d))-lo)/(hi-lo)*(H-28);
+  x.font='12px system-ui';
+  [['level1','--l1'],['level2','--l2'],['level3','--l3']].forEach(([k,col])=>{const Y=y(S.game[k]);x.strokeStyle=v(col);x.setLineDash([4,4]);x.beginPath();x.moveTo(30,Y);x.lineTo(w,Y);x.stroke();x.fillStyle=v(col);x.fillText(S.game[k],6,Y+4)});
+  x.setLineDash([]); x.fillStyle=v('--soft'); x.fillText('1 hour ago',30,H-3); x.textAlign='right'; x.fillText('now',w,H-3); x.textAlign='left';
+  x.strokeStyle=v('--ink'); x.lineWidth=2; x.beginPath(); let up=false;
+  h.forEach((d,i)=>{const X=30+(w-30)*(180-h.length+i)/179; if(d<=0){up=false;return} up?x.lineTo(X,y(d)):x.moveTo(X,y(d)); up=true}); x.stroke();
+}
+async function control(action){try{show(await api('control',{action}))}catch(e){$('problem').textContent=e.message}}
+$('power').onclick=()=>control(last.on?'off':'on'); $('pause').onclick=()=>control(last.paused?'resume':'pause');
+$('form').addEventListener('input',e=>{mark();showVol()});
+$('form').onsubmit=async e=>{
+  e.preventDefault(); const g={},m={}; G.forEach(e=>g[e.dataset.g]=get(e)); M.forEach(e=>m[e.dataset.m]=get(e));
+  if(!(g.level1<g.level2&&g.level2<g.level3)){$('msg').textContent='Each level must be louder than the one before';return}
+  if(g.reward_db>g.level1){$('msg').textContent='Quiet must be below the first level';return}
+  g.disabled=[...disabled]; $('save').disabled=true;
+  try{
+    await api('settings',{game:g});
+    if(M.some(e=>get(e)!==(S.mqtt[e.dataset.m]??''))) await api('settings',{mqtt:m});
+    S=await api('settings'); fill(); dirty=false; $('msg').textContent='Saved'; setTimeout(()=>{if(!dirty)$('bar').hidden=true},1500);
+  }catch(x){$('msg').textContent='Not saved: '+x.message}
+  $('save').disabled=false;
+};
+async function poll(){try{show(await api('status'))}catch(e){$('state').textContent='No answer';$('problem').textContent='The app is not answering. It may be starting.'}setTimeout(poll,3000)}
+(async()=>{for(;;){try{[S,lines]=await Promise.all([api('settings'),api('lines')]);break}catch(e){$('problem').textContent='The app is not answering. It may be starting.';await new Promise(r=>setTimeout(r,3000))}}fill();poll()})();
+</script>
+</body>
+</html>

@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rumble the Dragon</title>
+<meta name="description" content="A game for Axis devices that helps children keep the noise down.">
+<meta property="og:title" content="Rumble the Dragon">
+<meta property="og:description" content="A game for Axis devices that helps children keep the noise down.">
+<meta property="og:image" content="https://mo3he.github.io/Rumble-the-Dragon/img/social.png">
+<style>
+:root{--night:#12302c;--ink:#f3f7ee;--soft:#bcd3c6;--gold:#f7c25a;--paper:#f6f4ea;--text:#1d2e28;--dim:#55665d;--rule:#d8d8c6}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:18px/1.6 ui-rounded,"SF Pro Rounded","Nunito",system-ui,sans-serif;color:var(--text);background:var(--paper)}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px;border-radius:6px}
+.cave{background:var(--night);color:var(--ink);transition:background-color .8s}
+.cave[data-l="1"]{--night:#163a63}.cave[data-l="2"]{--night:#44246f}.cave[data-l="3"]{--night:#6d1746}
+.cave[data-l=win]{--night:#1d5a45}
+.wrap{max-width:1000px;margin:0 auto;padding:0 22px}
+nav{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-weight:700}
+nav a{text-decoration:none;padding:8px 0}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:center;padding:26px 0 54px}
+h1{font-size:clamp(38px,6.2vw,64px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em;text-wrap:balance}
+.hero p{font-size:20px;color:var(--soft);margin:0;max-width:34ch}
+.stage{position:relative}
+.stage svg{width:100%;height:auto;display:block;overflow:visible}
+.hero .say{max-width:none;color:var(--ink);min-height:1.5em;margin:0 0 4px;font-size:24px;font-weight:700;line-height:1.4;text-align:center;text-wrap:balance}
+.breath{transform-origin:200px 236px;animation:breathe 4.5s ease-in-out infinite}
+@keyframes breathe{50%{transform:scaleY(1.035)}}
+[data-l="3"] .breath{animation:shake .25s linear infinite}
+@keyframes shake{25%{transform:translateX(-2px)}75%{transform:translateX(2px)}}
+.z{fill:var(--soft);font:700 26px ui-rounded,system-ui;animation:drift 4.5s ease-in-out infinite}
+.z:nth-of-type(2){animation-delay:.9s;font-size:19px}
+@keyframes drift{0%{opacity:0;transform:translateY(10px)}50%{opacity:1}100%{opacity:0;transform:translateY(-16px)}}
+.open,.fire,.bow{opacity:0;transition:opacity .4s}
+.shut,.zs{transition:opacity .3s}
+[data-l="2"] .open,[data-l="3"] .open{opacity:1}[data-l="2"] .shut,[data-l="3"] .shut{opacity:0}
+[data-l="1"] .zs,[data-l="2"] .zs,[data-l="3"] .zs{opacity:0}
+[data-l="3"] .fire,[data-l=win] .bow{opacity:1}
+.meter{display:grid;gap:4px;margin-top:10px}
+.meter label{display:flex;justify-content:space-between;font-weight:700}
+output{font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;height:44px;margin:0;accent-color:var(--gold);cursor:pointer}
+button,.btn{font:inherit;font-weight:700;min-height:46px;padding:9px 20px;border-radius:12px;border:2px solid currentColor;background:none;color:inherit;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:#2b2205}
+.row{display:flex;gap:12px;flex-wrap:wrap;margin-top:28px}
+main section{padding:62px 0;border-bottom:1px solid var(--rule)}
+main section:last-child{border:0}
+h2{font-size:clamp(27px,3.8vw,38px);line-height:1.15;margin:0 0 14px;letter-spacing:-.01em;text-wrap:balance}
+main p{max-width:62ch;margin:0 0 14px}
+table{width:100%;border-collapse:collapse;margin-top:22px}
+td{padding:14px 12px 14px 0;border-top:1px solid var(--rule);vertical-align:top}
+td:first-child{font-weight:700;width:42%}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:42px;align-items:center}
+.two img,.shots img{width:100%;height:auto;border-radius:14px;border:1px solid var(--rule);display:block}
+.shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+figure{margin:0}figcaption{color:var(--dim);font-size:16px;margin-top:8px}
+ol{padding-left:22px;max-width:62ch}li{margin-bottom:8px}
+footer{color:var(--dim);font-size:16px;padding:0 0 46px}
+@media (max-width:760px){.hero,.two,.shots{grid-template-columns:1fr}.hero{padding-top:8px}td{display:block;width:auto!important;border:0;padding:0 0 4px}tr{display:block;border-top:1px solid var(--rule);padding:12px 0}main section{padding:44px 0}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.z{opacity:1}}
+</style>
+</head>
+<body>
+<header class="cave" id="cave" data-l="0"><div class="wrap">
+<nav><span>Rumble the Dragon</span><a href="https://github.com/Mo3he/Rumble-the-Dragon">GitHub</a></nav>
+<div class="hero">
+  <div>
+    <h1>Shhh. There's a dragon asleep in here.</h1>
+    <p>Rumble lives in an Axis device and wakes up when the room gets too loud. Children keep him asleep by keeping the noise down.</p>
+    <div class="row"><a class="btn gold" href="https://github.com/Mo3he/Rumble-the-Dragon/releases">Download the app</a><a class="btn" href="#how">How it works</a></div>
+  </div>
+  <div class="stage">
+    <p class="say" id="say" aria-live="polite">Zzz… five more minutes…</p>
+    <svg viewBox="0 44 400 206" aria-hidden="true">
+      <g class="bow" fill="none" stroke-width="13"><path d="M8 236a192 192 0 0 1 384 0" stroke="#ef6a5a"/><path d="M21 236a179 179 0 0 1 358 0" stroke="#f7c25a"/><path d="M34 236a166 166 0 0 1 332 0" stroke="#7bd389"/><path d="M47 236a153 153 0 0 1 306 0" stroke="#62b6f0"/><path d="M60 236a140 140 0 0 1 280 0" stroke="#b58af0"/></g>
+      <g class="zs"><text class="z" x="318" y="96">z</text><text class="z" x="342" y="70">z</text></g>
+      <g class="breath">
+        <path d="M70 236Q26 236 26 204q0-16 16-15 10 2 8 14 2 12 24 10z" fill="#358a58"/>
+        <path d="M66 236q-10-88 72-104 18-46 78-46 84 0 100 74 14 76-54 76z" fill="#3f9d66"/>
+        <path d="M118 140l14-38 24 24 18-42 24 36 28-30 8 44z" fill="#f7c25a"/>
+        <path d="M112 236q4-46 50-46t52 46z" fill="#358a58"/>
+        <ellipse cx="300" cy="196" rx="56" ry="39" fill="#66bd88"/>
+        <circle cx="318" cy="186" r="5" fill="#1d2e28"/><circle cx="339" cy="189" r="5" fill="#1d2e28"/>
+        <path d="M284 214q22 12 46 2" stroke="#1d2e28" stroke-width="4" fill="none" stroke-linecap="round"/>
+        <path class="shut" d="M252 148q14 12 30 0" stroke="#1d2e28" stroke-width="6" fill="none" stroke-linecap="round"/>
+        <g class="open"><circle cx="267" cy="146" r="19" fill="#fff"/><circle cx="273" cy="147" r="9" fill="#1d2e28"/></g>
+      </g>
+      <path class="fire" d="M352 190q24-26 44-6-14 2-10 12-14-4-14 8-14-2-20-14z" fill="#f98b3c"/>
+    </svg>
+    <div class="meter"><label for="db"><span>How loud is the room?</span><output id="out">50 dB</output></label>
+    <input type="range" id="db" min="40" max="95" value="50"></div>
+    <div class="row" style="margin-top:8px"><button id="hear" type="button">Hear what he says</button></div>
+  </div>
+</div></div></header>
+
+<main class="wrap">
+<section id="how"><h2>Get loud and he stirs. Go quiet and you win a rainbow.</h2>
+<table>
+<tr><td>Louder than 70, 76 or 82 dB</td><td>The light changes straight away, a stronger color for each level.</td></tr>
+<tr><td>Still loud after 15 seconds</td><td>Rumble speaks up. He has a different set of lines for stirring, waking and wide awake.</td></tr>
+<tr><td>Quiet for 30 seconds afterwards</td><td>A rainbow light and a thank you.</td></tr>
+<tr><td>25 minutes of calm play</td><td>A surprise rainbow. An empty room doesn't earn one.</td></tr>
+</table></section>
+
+<section><div class="two"><div><h2>Made to stay on all day</h2>
+<p>Rumble has 24 lines and uses every one in a group before he repeats himself. If the noise simply carries on, he reminds everyone once every 3 minutes at most.</p>
+<p>Putting on music or the TV? Pause him without a sound. He carries on by himself 3 hours later.</p>
+<p>Every level, time and line can be changed, and he appears in Home Assistant through MQTT.</p></div>
+<img src="img/asleep.png" width="1520" height="1180" alt="The app's page. Rumble is fast asleep, above a graph of the last hour's noise" loading="lazy"></div></section>
+
+<section><h2>In a showroom, he waits for visitors</h2>
+<p>Turn on one option and Rumble stays quiet and dark until the device's motion sensor has seen someone. He keeps playing for 5 minutes after the last movement, or as long as you choose.</p>
+<div class="shots"><figure><img src="img/showroom.png" width="1520" height="1120" alt="The showroom option, with Rumble waiting for visitors" loading="lazy"><figcaption>The showroom option is off until you want it.</figcaption></figure>
+<figure><img src="img/awake.png" width="1520" height="1180" alt="Rumble awake after the noise reached 86 dB" loading="lazy"><figcaption>86 dB. Oh dear.</figcaption></figure></div></section>
+
+<section><h2>Set it up</h2>
+<ol><li>Install the app under <b>Apps</b> in the device's web page, and start it.</li>
+<li>Open it. Two buttons turn on the noise readings and add the dragon lights. The app changes nothing on the device unless you press them.</li>
+<li>Start with the volume low and raise it until it suits the room.</li></ol>
+<p>It needs a microphone, a speaker, a signaling light and AXIS OS 12.10 or later on a 64-bit device. It is made for and tested on the AXIS D6310 Air Quality Sensor. Other models have not been tried.</p>
+<p>The app reads the noise level only. It doesn't record, store or send any sound, and it works without the internet.</p></section>
+</main>
+<footer class="wrap">An independent project, not made, endorsed or supported by Axis Communications AB. Voices and sound effects made with ElevenLabs. Screenshots show sample data.</footer>
+<script>
+const $=i=>document.getElementById(i), cave=$('cave'), db=$('db'), say=$('say');
+const words=['Zzz… five more minutes…','Mmm? A little quieter, please…','Hey! Who\u2019s waking me up?','Raaawr! I\u2019m awake!'];
+const clips={0:"5c",1:'1a',2:'2a',3:'3a',win:'4a'}; let woke=false, timer, sound;
+function set(l){cave.dataset.l=l;say.textContent=l=='win'?'You did it! Have a rainbow!':words[l]}
+db.oninput=()=>{
+  const v=+db.value, l=v>=82?3:v>=76?2:v>=70?1:0; $('out').textContent=v+' dB'; clearTimeout(timer);
+  if(l){woke=true;set(l)} else if(woke&&v<66){woke=false;set('win');timer=setTimeout(()=>set(0),6000)} else if(cave.dataset.l!='win'||v>=66)set(0);
+  else timer=setTimeout(()=>set(0),6000);
+};
+$('hear').onclick=()=>{if(sound)sound.pause();sound=new Audio('audio/'+clips[cave.dataset.l]+'.mp3');sound.play()};
+</script>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+  "game": {
+    "level1": 70, "level2": 76, "level3": 82,
+    "hold_secs": 15, "gap_secs": 45,
+    "reward_db": 66, "reward_secs": 30,
+    "surprise": true, "surprise_minutes": 25, "use_motion": true, "need_motion": false, "motion_minutes": 5,
+    "start": "07:00", "end": "20:00",
+    "volume": 80, "voices": true, "lights": true,
+    "pause_hours": 3,
+    "disabled": []
+  },
+  "mqtt": {
+    "enabled": false, "host": "", "port": 1883, "username": "", "password": "",
+    "client_id": "", "use_tls": false, "tls_insecure": false
+  }
+}

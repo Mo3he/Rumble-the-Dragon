@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "2.0.0",
+  "acapPackageConf": {
+    "setup": {
+      "friendlyName": "Rumble the Dragon",
+      "appName": "dragon_game",
+      "vendor": "moshe@mohome.net",
+      "vendorId": "70ee172dd9",
+      "vendorUrl": "https://github.com/Mo3he",
+      "runMode": "respawn",
+      "version": "1.2.0",
+      "compatibleOsVersions": [{"min": "12.10", "max": "13"}]
+    },
+    "configuration": {
+      "settingPage": "index.html",
+      "reverseProxy": [
+        {"apiPath": "settings", "target": "http://localhost:2231", "access": "admin"},
+        {"apiPath": "status", "target": "http://localhost:2231", "access": "admin"},
+        {"apiPath": "control", "target": "http://localhost:2231", "access": "admin"},
+        {"apiPath": "lines", "target": "http://localhost:2231", "access": "admin"}
+      ]
+    }
+  },
+  "resources": {
+    "dbus": {"requiredMethods": ["com.axis.HTTPConf1.VAPIXServiceAccounts1.GetCredentials"]},
+    "linux": {"user": {"conditionalGroups": ["pipewire"]}}
+  }
+}
