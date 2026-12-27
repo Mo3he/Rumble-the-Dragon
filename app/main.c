@@ -47,6 +47,9 @@ static char version[32] = "";
 /* Settings */
 static int start_min, end_min, volume, voices, lights, use_motion;
 static double pause_hours;
+static double moved_at; /* 0 never */
+static const char* said; /* the line being said, from clip_list */
+static double said_from, said_until;
 static int motion; /* what the motion sensor says, used or not */
 
 /* State kept over restarts */
@@ -205,9 +208,14 @@ static void update_running(void) {
     Game_Set_Running(&game, on, pause_until != 0, in_hours(), mono());
 }
 
+static void hush(void) {
+    Audio_Stop();
+    said = NULL;
+}
+
 static void set_on(int value) {
     on = value;
-    if (!on) Audio_Stop();
+    if (!on) hush();
     update_running();
     save_state();
     publish_state();
@@ -215,7 +223,7 @@ static void set_on(int value) {
 
 static void set_paused(int value) {
     pause_until = value ? wall() + (gint64)(pause_hours * 3600) : 0;
-    if (value) Audio_Stop();
+    if (value) hush();
     update_running();
     save_state();
     publish_state();
@@ -262,7 +270,14 @@ static Clip* pick_clip(ClipKind kind) {
 static double play_file(const char* id, int loudness) {
     char path[300];
     g_snprintf(path, sizeof(path), "%sclips/%s.wav", Files_AppPath(), id);
-    return Audio_Play(path, loudness);
+    double secs = Audio_Play(path, loudness);
+    said = NULL;
+    cJSON* item;
+    cJSON_ArrayForEach(item, clip_list)
+        if (secs > 0 && strcmp(text(item, "id"), id) == 0) said = text(item, "text");
+    said_from = mono();
+    said_until = said_from + secs;
+    return secs;
 }
 
 static double on_play(ClipKind kind, void* user) {
@@ -406,6 +421,7 @@ static void on_event(cJSON* event, unsigned sub, void* user) {
         cJSON* state = cJSON_GetObjectItem(event, "state");
         int moving = cJSON_IsTrue(state) || (cJSON_IsNumber(state) && state->valuedouble != 0) ||
                      (cJSON_IsString(state) && strcmp(state->valuestring, "1") == 0);
+        if (moving || motion) moved_at = mono();
         motion = moving;
         Game_Motion(&game, use_motion && moving, mono());
     }
@@ -545,7 +561,7 @@ static void do_control(cJSON* in, cJSON* out) {
     else if (strcmp(action, "off") == 0) set_on(0);
     else if (strcmp(action, "pause") == 0) set_paused(1);
     else if (strcmp(action, "resume") == 0) set_paused(0);
-    else if (strcmp(action, "stop") == 0) Audio_Stop();
+    else if (strcmp(action, "stop") == 0) hush();
     else if (strcmp(action, "setup_sound") == 0) Sound_Enable();
     else if (strcmp(action, "setup_lights") == 0) Lights_Add_Profiles();
     else if (strcmp(action, "play") == 0) {
@@ -577,6 +593,64 @@ static void http_control(HttpResponse* response, const HttpRequest* request) {
         if (in) on_main_loop(response, in, do_control);
         else Http_Respond_Error(response, 400, "Invalid JSON");
     }
+}
+
+/* What the live page shows. Unlike the rest, viewers may read it, so it holds
+ * only the game: nothing about the device, its network or MQTT. */
+static void get_mood(cJSON* in, cJSON* out) {
+    (void)in;
+    double now = mono();
+    int talking = said && now < said_until;
+    cJSON_AddNumberToObject(out, "state", game.status);
+    cJSON_AddNumberToObject(out, "light", game.light);
+    cJSON_AddNumberToObject(out, "leq", last_sound && now - last_sound < 30 ? game.last_leq : 0);
+    cJSON_AddItemToObject(out, "levels", cJSON_CreateDoubleArray(game.config.level_db, 3));
+    double loud = 0, since = now - game.last_warning, gap = game.config.gap_secs - since;
+    for (int i = 0; i < 3; i++)
+        if (game.loud_since[i] >= 0) loud = MAX(loud, now - game.loud_since[i]);
+    if (gap <= 0 && !game.dropped) gap = game.config.nag_secs - since;
+    cJSON_AddNumberToObject(out, "loud", loud);
+    cJSON_AddNumberToObject(out, "hold_secs", game.config.hold_secs);
+    cJSON_AddNumberToObject(out, "next_in", gap > 0 ? gap : 0);
+    cJSON_AddNumberToObject(out, "deaf", game.deaf_until > now ? game.deaf_until - now : 0);
+    cJSON_AddNumberToObject(out, "reward_db", game.config.reward_db);
+    cJSON_AddNumberToObject(out, "calm", game.config.surprise ? CLAMP(game.calm_secs / game.config.surprise_secs, 0, 1) : -1);
+    cJSON_AddNumberToObject(out, "calm_min", game.config.surprise_secs / 60);
+    cJSON_AddNumberToObject(out, "moved", motion ? 0 : moved_at ? now - moved_at : -1);
+    cJSON_AddBoolToObject(out, "need_motion", game.config.need_motion);
+    cJSON_AddNumberToObject(out, "motion_min", game.config.motion_secs / 60);
+    cJSON_AddBoolToObject(out, "lights", lights && strcmp(Lights_State(), "ok") == 0);
+    cJSON_AddNumberToObject(out, "volume", voices ? volume : 0);
+    cJSON_AddNumberToObject(out, "warnings", today.warnings);
+    cJSON_AddNumberToObject(out, "reward_in", Game_Reward_In(&game, now));
+    cJSON_AddNumberToObject(out, "reward_secs", game.config.reward_secs);
+    cJSON_AddStringToObject(out, "line", talking ? said : "");
+    cJSON_AddNumberToObject(out, "said", talking ? (now - said_from) / (said_until - said_from) : 0);
+    cJSON_AddNumberToObject(out, "stars", today.rewards + today.surprises);
+}
+
+static void http_mood(HttpResponse* response, const HttpRequest* request) {
+    (void)request;
+    on_main_loop(response, NULL, get_mood);
+}
+
+static void send_page(HttpResponse* response, const char* file, const char* content_type) {
+    char path[300];
+    gchar* page = NULL;
+    g_snprintf(path, sizeof(path), "%shtml/%s", Files_AppPath(), file);
+    if (g_file_get_contents(path, &page, NULL, NULL)) Http_Respond_Page(response, content_type, page);
+    else Http_Respond_Error(response, 500, "The live page is missing");
+    g_free(page);
+}
+
+static void http_live(HttpResponse* response, const HttpRequest* request) {
+    (void)request;
+    send_page(response, "live.html", "text/html; charset=utf-8");
+}
+
+static void http_livescript(HttpResponse* response, const HttpRequest* request) {
+    (void)request;
+    send_page(response, "live.js", "text/javascript; charset=utf-8");
 }
 
 static void http_lines(HttpResponse* response, const HttpRequest* request) {
@@ -660,6 +734,9 @@ int main(void) {
     Http_Node("status", http_status);
     Http_Node("control", http_control);
     Http_Node("lines", http_lines);
+    Http_Node("mood", http_mood);
+    Http_Node("live", http_live);
+    Http_Node("livescript", http_livescript);
     Http_Start(APP, HTTP_PORT);
     g_timeout_add_seconds(1, tick, NULL);
 

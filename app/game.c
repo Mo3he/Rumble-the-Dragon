@@ -224,6 +224,12 @@ void Game_Tick(Game* g, double now) {
     }
 }
 
+double Game_Reward_In(const Game* g, double now) {
+    if (!running(g) || !g->awake) return -1;
+    double left = g->config.reward_secs - (g->quiet_since < 0 ? 0 : now - g->quiet_since);
+    return left > 0 ? left : 0;
+}
+
 const char* Game_Status_Text(GameStatus status) {
     switch (status) {
         case GAME_OFF: return "Switched off";

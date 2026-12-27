@@ -89,6 +89,8 @@ void Game_Motion(Game* game, int moving, double now);
 void Game_Tick(Game* game, double now);
 /* Something else played a clip this long: don't react to it. */
 void Game_Talked(Game* game, double secs, double now);
+/* Seconds of quiet still needed for the reward, -1 when none is waiting. */
+double Game_Reward_In(const Game* game, double now);
 const char* Game_Status_Text(GameStatus status);
 
 #endif

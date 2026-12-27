@@ -8,7 +8,7 @@
       "vendorId": "70ee172dd9",
       "vendorUrl": "https://github.com/Mo3he",
       "runMode": "respawn",
-      "version": "1.2.0",
+      "version": "1.3.1",
       "compatibleOsVersions": [{"min": "12.10", "max": "13"}]
     },
     "configuration": {
@@ -17,7 +17,10 @@
         {"apiPath": "settings", "target": "http://localhost:2231", "access": "admin"},
         {"apiPath": "status", "target": "http://localhost:2231", "access": "admin"},
         {"apiPath": "control", "target": "http://localhost:2231", "access": "admin"},
-        {"apiPath": "lines", "target": "http://localhost:2231", "access": "admin"}
+        {"apiPath": "lines", "target": "http://localhost:2231", "access": "admin"},
+        {"apiPath": "live", "target": "http://localhost:2231", "access": "viewer"},
+        {"apiPath": "livescript", "target": "http://localhost:2231", "access": "viewer"},
+        {"apiPath": "mood", "target": "http://localhost:2231", "access": "viewer"}
       ]
     }
   },

@@ -17,9 +17,10 @@ class H(http.server.SimpleHTTPRequestHandler):
         try: r=urllib.request.urlopen(q); c=r.status
         except urllib.error.HTTPError as e: r=e; c=e.code
         except Exception: s.send_error(503); return
-        d=r.read(); s.send_response(c); s.send_header('Content-Type',r.headers.get('Content-Type','')); s.end_headers(); s.wfile.write(d)
+        d=r.read(); s.send_response(c); s.send_header('Content-Type',r.headers.get('Content-Type','')); s.send_header('X-Content-Type-Options','nosniff'); s.send_header('Content-Security-Policy',"default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'"); # as on the device
+        s.end_headers(); s.wfile.write(d)
     def do_GET(s):
-        s.api() if s.path.strip('/') in('settings','status','lines','control') else super().do_GET()
+        s.api() if s.path.strip('/') in('settings','status','lines','control','mood','live','livescript') else super().do_GET()
     def do_POST(s): s.api(s.rfile.read(int(s.headers.get('Content-Length',0))))
 http.server.ThreadingHTTPServer(('0.0.0.0',8099),H).serve_forever()
 PY

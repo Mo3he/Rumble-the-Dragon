@@ -19,6 +19,7 @@ h2{font-size:18px;margin:0 0 12px}
 #sub{color:var(--soft)}
 .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
 button{font:inherit;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+a.button{display:inline-flex;align-items:center;font-weight:600;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none}
 button.main{background:var(--green);border-color:var(--green);color:#fff}
 @media (prefers-color-scheme:dark){button.main{color:#0c1a12}}
 button:disabled{opacity:.5;cursor:default}
@@ -60,7 +61,7 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
     </svg>
     <div><div id="state" aria-live="polite">Loading</div><div id="sub"></div></div>
   </div>
-  <div class="btns"><button id="power" class="main" disabled>Turn on</button><button id="pause" disabled>Pause</button></div>
+  <div class="btns"><button id="power" class="main" disabled>Turn on</button><button id="pause" disabled>Pause</button><a class="button" href="live" target="_blank" rel="noopener">Live page</a></div>
   <div class="facts"><span>Noise now <b id="leq">–</b></span><span>Warnings today <b id="warnings">–</b></span><span>Stars today <b id="stars">–</b></span></div>
   <p class="warn" id="problem"></p>
 </div>

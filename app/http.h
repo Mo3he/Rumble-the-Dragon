@@ -38,6 +38,7 @@ char*       Http_Param(const HttpRequest* request, const char* name);
 
 void Http_Respond_JSON(HttpResponse* response, cJSON* object);
 void Http_Respond_Text(HttpResponse* response, const char* text);
+void Http_Respond_Page(HttpResponse* response, const char* content_type, const char* text);
 /* text/plain; 5xx are also logged as warnings. */
 void Http_Respond_Error(HttpResponse* response, int code, const char* message);
 /* As a download named filename. */

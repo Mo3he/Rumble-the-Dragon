@@ -44,6 +44,14 @@ Turn on **Play only when someone moved recently** and Rumble stays quiet and dar
 
 <img src="docs/img/showroom.png" alt="The showroom option" width="480">
 
+## The live page
+
+**Live page**, on the settings page, opens a full-screen Rumble for a TV or tablet. He opens his eyes, talks and wins his rainbow along with the real one in the device. Beside him it shows what the device hears, what the game decides and what it does, updated as it happens. **Hide details** leaves just the dragon.
+
+<img src="docs/img/live.png" alt="The live page: Rumble is awake and breathing fire at 88 dB, with the technical details beside him" width="640">
+
+The page is at `/local/dragon_game/live`. A device account with viewer rights is enough to show it, so a public screen does not need an administrator signed in. It makes no sound itself: Rumble speaks from the device.
+
 ## Pause and Home Assistant
 
 **Pause for music or TV** is silent and ends by itself after 3 hours.

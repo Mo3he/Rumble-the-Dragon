@@ -160,6 +160,11 @@ void Http_Respond_Text(HttpResponse* response, const char* text) {
         g_string_append(response->body, text ? text : "");
 }
 
+void Http_Respond_Page(HttpResponse* response, const char* content_type, const char* text) {
+    if (begin(response, 200, content_type))
+        g_string_append(response->body, text ? text : "");
+}
+
 void Http_Respond_Error(HttpResponse* response, int code, const char* message) {
     if (!message) message = "";
     if (code >= 500)

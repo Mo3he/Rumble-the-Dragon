@@ -81,12 +81,18 @@ static void leaving_does_not_cut_him_off(void) {
     CHECK(total == 1); while (now < g.deaf_until - 1) { sound(50, 1); CHECK(status == GAME_AWAKE); }
     sound(50, 5); CHECK(status == GAME_WAITING); sound(50, 120); CHECK(total == 1);
 }
+static void reward_counts_down(void) {
+    start(); CHECK(Game_Reward_In(&g, now) == -1); sound(72, 22); CHECK(Game_Reward_In(&g, now) == 30);
+    while (g.quiet_since < 0) sound(55, 1);
+    sound(55, 10); CHECK(Game_Reward_In(&g, now) == 20); sound(72, 5); CHECK(Game_Reward_In(&g, now) == 30);
+    sound(55, 60); CHECK(plays[CLIP_REWARD] == 1); CHECK(Game_Reward_In(&g, now) == -1);
+}
 static void five_minutes_by_default(void) { GameConfig c; Game_Default_Config(&c); CHECK(c.need_motion == 0); CHECK(c.motion_secs == 300); }
 static void need_motion_respects_pause(void) { start(); need_motion(); Game_Set_Running(&g, 1, 1, 1, now); Game_Motion(&g, 1, now); CHECK(status == GAME_PAUSED); sound(90, 60); CHECK(total == 0); }
 
 int main(void) {
     nobody_near_means_silent(); visitor_starts_the_game(); visitor_may_stand_still(); long_motion_counts_until_its_end();
-    leaving_does_not_cut_him_off(); need_motion_respects_pause(); five_minutes_by_default();
+    leaving_does_not_cut_him_off(); need_motion_respects_pause(); five_minutes_by_default(); reward_counts_down();
     quiet_room_stays_silent(); short_shout_only_lights(); each_level_has_its_warning(); own_voice_is_ignored();
     reward_once_after_warning(); no_reward_without_warning(); endless_noise_is_not_nagged(); louder_escalates();
     loud_again_after_a_drop(); surprise_when_calm(); empty_room_earns_nothing(); warning_restarts_calm();

@@ -60,6 +60,6 @@ double Audio_Play(const char* path, int volume) {
     if (!g_file_get_contents(path, &d, &n, NULL)) { printf("MISSING %s\n", path); return 0; }
     free(Wav_Decode((uint8_t*)d, n, &s, &r)); g_free(d);
     printf("AUDIO play %s vol %d, %.1f s\n", strrchr(path, '/') + 1, volume, (double)s / r);
-    return 1; /* quick, so tests are too */
+    return getenv("REAL_LENGTH") ? (double)s / r : 1; /* quick, so tests are too */
 }
 const char* Audio_Status(int* ok) { *ok = 1; return "fake speaker"; }
