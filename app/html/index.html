@@ -145,7 +145,7 @@ function drawLines(){
       c.onchange=()=>{c.checked?disabled.delete(l.id):disabled.add(l.id)};
       const t=document.createElement('label'); t.htmlFor=c.id; t.textContent=l.text;
       const b=document.createElement('button'); b.type='button'; b.textContent='Listen'; b.setAttribute('aria-label','Listen: '+l.text);
-      b.onclick=()=>{player.pause(); player=new Audio('clips/'+l.id+'.mp3'); player.play()};
+      b.onclick=()=>{player.pause(); player=new Audio('clips/'+l.id+'-elevenlabs.io.mp3'); player.play()};
       row.append(c,t,b); d.append(row);
     }
     return d;

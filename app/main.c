@@ -269,7 +269,7 @@ static Clip* pick_clip(ClipKind kind) {
 
 static double play_file(const char* id, int loudness) {
     char path[300];
-    g_snprintf(path, sizeof(path), "%sclips/%s.wav", Files_AppPath(), id);
+    g_snprintf(path, sizeof(path), "%sclips/%s-elevenlabs.io.wav", Files_AppPath(), id);
     double secs = Audio_Play(path, loudness);
     said = NULL;
     cJSON* item;
