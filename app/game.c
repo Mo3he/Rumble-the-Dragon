@@ -16,8 +16,8 @@
 void Game_Default_Config(GameConfig* c) {
     memset(c, 0, sizeof(*c));
     c->level_db[0] = 70;
-    c->level_db[1] = 76;
-    c->level_db[2] = 82;
+    c->level_db[1] = 78;
+    c->level_db[2] = 86;
     c->hold_secs = 15;
     c->gap_secs = 45;
     c->nag_secs = 180;

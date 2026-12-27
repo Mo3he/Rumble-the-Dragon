@@ -12,7 +12,7 @@ A game that helps children keep the noise down. Rumble the dragon is asleep in t
 
 | What happens | What Rumble does |
 | --- | --- |
-| Noise passes 70, 76 or 82 dB | The light changes at once, a stronger color for each level |
+| Noise passes 70, 78 or 86 dB | The light changes at once, a stronger color for each level |
 | It stays that loud for 15 seconds | He speaks: stirring, waking up, or wide awake |
 | Below 66 dB for 30 seconds after a warning | A rainbow and a thank you |
 | 25 minutes of calm play | A surprise rainbow. An empty room earns nothing |
@@ -38,6 +38,7 @@ The game uses the sensor's microphone, speaker, light and motion sensor. Other 6
    <img src="docs/img/setup.png" alt="The two setup buttons" width="480">
 
 3. Start with the volume low and raise it until it suits the room.
+4. Try the noise levels for a day. If he speaks too often, raise them. If all three levels go off together, move them further apart: 8 dB or more between them works well.
 
 The app never changes the device's settings by itself, only when you press one of those buttons. Removing the app leaves both changes in place.
 

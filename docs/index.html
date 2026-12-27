@@ -101,7 +101,7 @@ footer{color:var(--dim);font-size:16px;padding:0 0 46px}
 <main class="wrap">
 <section id="how"><h2>Get loud and he stirs. Go quiet and you win a rainbow.</h2>
 <table>
-<tr><td>Louder than 70, 76 or 82 dB</td><td>The light changes straight away, a stronger color for each level.</td></tr>
+<tr><td>Louder than 70, 78 or 86 dB</td><td>The light changes straight away, a stronger color for each level.</td></tr>
 <tr><td>Still loud after 15 seconds</td><td>Rumble speaks up. He has a different set of lines for stirring, waking and wide awake.</td></tr>
 <tr><td>Quiet for 30 seconds afterwards</td><td>A rainbow light and a thank you.</td></tr>
 <tr><td>25 minutes of calm play</td><td>A surprise rainbow. An empty room doesn't earn one.</td></tr>
@@ -133,7 +133,7 @@ const words=['Zzz… five more minutes…','Mmm? A little quieter, please…','H
 const clips={0:"5c",1:'1a',2:'2a',3:'3a',win:'4a'}; let woke=false, timer, sound;
 function set(l){cave.dataset.l=l;say.textContent=l=='win'?'You did it! Have a rainbow!':words[l]}
 db.oninput=()=>{
-  const v=+db.value, l=v>=82?3:v>=76?2:v>=70?1:0; $('out').textContent=v+' dB'; clearTimeout(timer);
+  const v=+db.value, l=v>=86?3:v>=78?2:v>=70?1:0; $('out').textContent=v+' dB'; clearTimeout(timer);
   if(l){woke=true;set(l)} else if(woke&&v<66){woke=false;set('win');timer=setTimeout(()=>set(0),6000)} else if(cave.dataset.l!='win'||v>=66)set(0);
   else timer=setTimeout(()=>set(0),6000);
 };

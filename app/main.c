@@ -315,8 +315,8 @@ static void apply_game_settings(void) {
     GameConfig c;
     Game_Default_Config(&c);
     c.level_db[0] = number(s, "level1", 70, 40, 110);
-    c.level_db[1] = number(s, "level2", 76, c.level_db[0] + 1, 115);
-    c.level_db[2] = number(s, "level3", 82, c.level_db[1] + 1, 120);
+    c.level_db[1] = number(s, "level2", 78, c.level_db[0] + 1, 115);
+    c.level_db[2] = number(s, "level3", 86, c.level_db[1] + 1, 120);
     c.hold_secs = number(s, "hold_secs", 15, 5, 120);
     c.gap_secs = number(s, "gap_secs", 45, 20, 3600);
     c.nag_secs = MAX(180, c.gap_secs * 2);
