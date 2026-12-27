@@ -37,11 +37,11 @@ int Device_Seconds_Since_Midnight(void) { double h = read_value("/t/hour"); retu
 void Vapix_Init(void) {}
 /* /t/spl holds "off", "60" or "none"; setting it is remembered here. */
 static char* analytics(const char* b) {
-    static int set; char* mode = NULL; char out[400];
+    static int set, every = 5; char* mode = NULL; char out[400];
     g_file_get_contents("/t/spl", &mode, NULL, NULL);
-    if (strstr(b, "setPluginsSettings")) { printf("SOUND %s\n", b); set = !mode || strncmp(mode, "stuck", 5) != 0; g_free(mode); return strdup("{\"data\":{}}"); }
+    if (strstr(b, "setPluginsSettings")) { printf("SOUND %s\n", b); { const char* e = strstr(b, "Interval\":"); if (e) every = atoi(e + 10); } set = !mode || strncmp(mode, "stuck", 5) != 0; g_free(mode); return strdup("{\"data\":{}}"); }
     int none = mode && strncmp(mode, "none", 4) == 0, slow = mode && strncmp(mode, "60", 2) == 0;
-    snprintf(out, sizeof(out), "{\"data\":{\"devices\":[{\"id\":\"0\",\"inputs\":[{\"id\":\"0\",\"plugins\":[{\"id\":\"%s\",\"settings\":{\"enable\":%s,\"summaryEventInterval\":%d}}]}]}]}}", none ? "Other" : "SoundPressureLevel", set || slow ? "true" : "false", set ? 5 : 60);
+    snprintf(out, sizeof(out), "{\"data\":{\"devices\":[{\"id\":\"0\",\"inputs\":[{\"id\":\"0\",\"plugins\":[{\"id\":\"%s\",\"settings\":{\"enable\":%s,\"summaryEventInterval\":%d}}]}]}]}}", none ? "Other" : "SoundPressureLevel", set || slow ? "true" : "false", set ? every : 60);
     g_free(mode); return strdup(out);
 }
 char* Vapix_Post(const char* c, const char* b) { if (strstr(c, "audioanalytics")) return analytics(b); const char* m = strstr(b, "\"method\""); if (!strstr(b, "\"stop\"")) printf("LIGHT %s\n", m); return strdup("{\"data\":{}}"); }

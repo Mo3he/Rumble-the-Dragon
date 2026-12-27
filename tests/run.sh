@@ -6,7 +6,7 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 CC=${CC:-cc}
 FLAGS="-Wall -Wextra -Werror -fsanitize=address,undefined"
-$CC $FLAGS -o "$tmp/game" tests/test_game.c app/game.c
+$CC $FLAGS -o "$tmp/game" tests/test_game.c app/game.c -lm
 $CC $FLAGS -o "$tmp/wav" tests/test_wav.c app/wav.c
 "$tmp/game"
 for clip in app/clips/*.wav; do

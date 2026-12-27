@@ -90,7 +90,24 @@ static void reward_counts_down(void) {
 static void five_minutes_by_default(void) { GameConfig c; Game_Default_Config(&c); CHECK(c.need_motion == 0); CHECK(c.motion_secs == 300); }
 static void need_motion_respects_pause(void) { start(); need_motion(); Game_Set_Running(&g, 1, 1, 1, now); Game_Motion(&g, 1, now); CHECK(status == GAME_PAUSED); sound(90, 60); CHECK(total == 0); }
 
+/* Readings every second of speech, which dips between words. */
+static void speech(double loud, double dip, int secs) {
+    for (int i = 0; i < secs; i++) { now++; Game_Tick(&g, now); Game_Sound(&g, now < g.deaf_until - 1 ? 88 : i % 3 ? loud : dip, now); }
+}
+static void every_second(void) { start(); GameConfig c = g.config; c.reading_secs = 1; Game_Set_Config(&g, &c); }
+static void dips_do_not_reset_the_hold(void) { every_second(); speech(80, 55, 20); CHECK(total == 1); CHECK(plays[CLIP_LEVEL2] == 1); }
+static void light_answers_within_a_second(void) { every_second(); speech(55, 55, 10); CHECK(light == LIGHT_NONE); speech(85, 85, 1); CHECK(light == LIGHT_LEVEL3); CHECK(total == 0); }
+static void one_bang_is_not_a_warning(void) { every_second(); speech(50, 50, 10); speech(95, 95, 1); speech(50, 50, 30); CHECK(total == 0); CHECK(light == LIGHT_NONE); }
+static void own_voice_ignored_every_second(void) { every_second(); speech(80, 80, 20); speech(50, 50, 60); CHECK(total == 2); CHECK(plays[CLIP_REWARD] == 1); }
+static void demo_fits_in_a_minute(void) {
+    every_second(); GameConfig c = g.config; c.hold_secs = 4; c.gap_secs = 15; c.reward_secs = 8; Game_Set_Config(&g, &c); double from = now;
+    while (total < 1) speech(85, 85, 1);
+    while (total < 2) speech(50, 50, 1);
+    CHECK(plays[CLIP_LEVEL3] == 1); CHECK(plays[CLIP_REWARD] == 1); CHECK(now - from < 45);
+}
+
 int main(void) {
+    dips_do_not_reset_the_hold(); light_answers_within_a_second(); one_bang_is_not_a_warning(); own_voice_ignored_every_second(); demo_fits_in_a_minute();
     nobody_near_means_silent(); visitor_starts_the_game(); visitor_may_stand_still(); long_motion_counts_until_its_end();
     leaving_does_not_cut_him_off(); need_motion_respects_pause(); five_minutes_by_default(); reward_counts_down();
     quiet_room_stays_silent(); short_shout_only_lights(); each_level_has_its_warning(); own_voice_is_ignored();

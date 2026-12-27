@@ -47,6 +47,7 @@ typedef struct {
     double reward_secs;     /* for this long after a warning */
     int    surprise;        /* surprise rewards on */
     double surprise_secs;   /* calm time that earns one */
+    double reading_secs;    /* what one sound reading covers */
     double activity_db;     /* above this, somebody is there */
     int    need_motion;     /* play only if someone moved nearby recently */
     double motion_secs;     /* how recently; a PIR misses people who stand still */
@@ -59,6 +60,8 @@ typedef struct {
     void (*status)(GameStatus status, void* user);
     void* user;
 } GameOutput;
+
+#define GAME_READINGS 16
 
 typedef struct {
     GameConfig config;
@@ -74,6 +77,10 @@ typedef struct {
     double deaf_until;      /* hears its own voice until then */
     double light_until;     /* a talking or reward light ends then */
     double last_leq;
+    /* The last few readings: speech dips between words, so what counts is the
+     * average over some seconds, however often readings come. */
+    struct { double at, energy; } heard[GAME_READINGS];
+    int    heard_count;
     int    motion;
     GameLight  light;
     GameStatus status;

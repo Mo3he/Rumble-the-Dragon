@@ -1,10 +1,10 @@
 #include "game.h"
 
+#include <math.h>
 #include <string.h>
 
-/* A sound reading averages the last 5 s, so the dragon still hears itself
- * for that long after it stops talking. */
-#define ECHO_SECS 6.0
+/* Decisions use the average over this long. */
+#define AVERAGE_SECS 5.0
 /* Someone was heard or seen this recently: they are still there. */
 #define PRESENT_SECS 300.0
 /* Nobody for this long: the calm time was an empty room. */
@@ -26,6 +26,7 @@ void Game_Default_Config(GameConfig* c) {
     c->surprise = 1;
     c->surprise_secs = 25 * 60;
     c->activity_db = 56;
+    c->reading_secs = 5;
     c->motion_secs = 5 * 60;
 }
 
@@ -47,6 +48,7 @@ static void set_status(Game* g, GameStatus status) {
 
 static void forget_loud(Game* g) {
     for (int i = 0; i < 3; i++) g->loud_since[i] = -1;
+    g->heard_count = 0;
 }
 
 static void reset(Game* g) {
@@ -116,7 +118,8 @@ void Game_Set_Running(Game* g, int on, int paused, int in_hours, double now) {
 }
 
 void Game_Talked(Game* g, double secs, double now) {
-    double until = now + secs + ECHO_SECS;
+    /* The next reading still covers the end of the clip. */
+    double until = now + secs + g->config.reading_secs + 1;
     if (until > g->deaf_until) g->deaf_until = until;
     forget_loud(g);
     g->quiet_since = -1;
@@ -139,6 +142,19 @@ static int level_of(const Game* g, double leq) {
     return level;
 }
 
+/* Adds a reading and returns the average in dB. */
+static double average(Game* g, double leq, double now) {
+    int kept = 0;
+    for (int i = g->heard_count == GAME_READINGS; i < g->heard_count; i++)
+        if (now - g->heard[i].at < AVERAGE_SECS - 0.1) g->heard[kept++] = g->heard[i];
+    g->heard[kept].at = now;
+    g->heard[kept++].energy = pow(10, leq / 10);
+    g->heard_count = kept;
+    double sum = 0;
+    for (int i = 0; i < kept; i++) sum += g->heard[i].energy;
+    return kept == 1 ? leq : 10 * log10(sum / kept);
+}
+
 static void warn(Game* g, int level, double now) {
     static const GameStatus status[] = {GAME_STIRRING, GAME_WAKING, GAME_AWAKE};
     g->last_warning = now;
@@ -154,6 +170,9 @@ void Game_Sound(Game* g, double leq, double now) {
     g->last_leq = leq;
     if (!running(g) || now < g->deaf_until) return;
 
+    /* The light answers a loud moment at once. */
+    int sudden = level_of(g, leq);
+    leq = average(g, leq, now);
     int level = level_of(g, leq);
     for (int i = 0; i < 3; i++) {
         if (level <= i) g->loud_since[i] = -1;
@@ -162,7 +181,7 @@ void Game_Sound(Game* g, double leq, double now) {
     if (level < g->last_level) g->dropped = 1;
     if (leq >= g->config.activity_db) g->last_activity = now;
 
-    if (now >= g->light_until) set_light(g, (GameLight)(LIGHT_NONE + level));
+    if (now >= g->light_until) set_light(g, (GameLight)(LIGHT_NONE + (sudden > level ? sudden : level)));
 
     /* The loudest level that lasted long enough. */
     int lasted = 0;

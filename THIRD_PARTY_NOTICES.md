@@ -6,8 +6,11 @@ The clips in `app/clips`, `app/html/clips` and `docs/audio` were made with
 [ElevenLabs](https://elevenlabs.io): the voices and the sound effects, mixed
 together. They are part of this app and are **not** covered by its BSD license.
 Their use is subject to the ElevenLabs terms, which do not allow sound effects
-to be passed on as separate audio files or as part of a sound library. To use
-the app commercially, replace the clips or check those terms first.
+to be passed on as separate audio files or as part of a sound library.
+
+Whether commercial use is allowed depends on the ElevenLabs plan the clips were
+made on. No commercial license for them is given with this app. To use the app
+commercially, replace the clips with your own.
 
 ## cJSON (`app/cJSON.c`, `app/cJSON.h`)
 

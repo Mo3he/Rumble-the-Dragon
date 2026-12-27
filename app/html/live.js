@@ -40,7 +40,7 @@ function show(d){
 const secs=s=>Math.floor(s)+' s';
 function tech(d){
   const plays=d.state>WAITING, live=plays&&d.leq>0, lit=['Device\u2019s own light','Level 1, blue pulse','Level 2, purple and turquoise','Level 3, fast purple, blue, white','Speaking, purple pulse','Rainbow'];
-  put('tLeq',d.leq?d.leq.toFixed(1)+' dB':'No reading');
+  put('tLeqName',d.reading_secs==1?'Sound level, last second':`Sound level, last ${d.reading_secs} seconds`); put('tLeq',d.leq?d.leq.toFixed(1)+' dB':'No reading');
   const lv=d.levels.filter(l=>d.leq>=l).length, k=d.levels.join()+lv;
   if($('tLevels').dataset.k!==k){$('tLevels').dataset.k=k;$('tLevels').replaceChildren(...d.levels.map((l,i)=>{const b=document.createElement('b');b.textContent=l;b.className=i+1==lv?'on':'';return b}),' dB')}
   const m=d.moved, ago=m<0?'No one yet':m==0?'Moving now':m<90?`Moved ${secs(m)} ago`:`Moved ${Math.round(m/60)} min ago`;

@@ -40,7 +40,13 @@ The app never changes the device's settings by itself, only when you press one o
 
 ## Showrooms and shared spaces
 
-Turn on **Play only when someone moved recently** and Rumble stays quiet and dark until the device's motion sensor sees someone, so background noise in an empty room does not set him off. He keeps playing for 5 minutes after the last movement, or as long as you choose, because motion sensors can miss people who stand still. This is off by default.
+These are all off by default.
+
+**Demo mode** shows the whole game in about a minute: he speaks after 4 seconds of noise, and 8 quiet seconds win a rainbow. Your own times return when you turn it off.
+
+**Quicker reactions** has the device send its sound level every second instead of every 5, so the light and the live page follow the room closely. It changes the device's Sound pressure level setting, and only when you press the button. The same button changes it back.
+
+Turn on **Play only when someone moved recently** and Rumble stays quiet and dark until the device's motion sensor sees someone, so background noise in an empty room does not set him off. He keeps playing for 5 minutes after the last movement, or as long as you choose, because motion sensors can miss people who stand still.
 
 <img src="docs/img/showroom.png" alt="The showroom option" width="480">
 
@@ -84,4 +90,9 @@ The site in `docs` is plain HTML. To publish it with GitHub Pages, choose **Depl
 
 ## License
 
-The code is under the [BSD 3-Clause License](LICENSE). The **audio clips** in `app/clips`, `app/html/clips` and `docs/audio` are not: see [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+The code is under the [BSD 3-Clause License](LICENSE). The **audio clips** in `app/clips`, `app/html/clips` and `docs/audio` are not. They were made with ElevenLabs, whose terms apply to them:
+
+- **Do not assume commercial use is allowed.** It depends on the ElevenLabs plan the clips were made on, and no commercial license for them is given here. For commercial use, replace them with your own.
+- **Do not pass the clips on as separate audio files** or as part of a sound library.
+
+Details are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md). To replace the clips, keep the file names in `app/clips` and `app/html/clips`, put your lines in `app/settings/clips.json`, and build again.

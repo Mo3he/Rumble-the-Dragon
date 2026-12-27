@@ -329,6 +329,15 @@ static void apply_game_settings(void) {
     end_min = minutes(text(s, "end"), 20 * 60);
     volume = (int)number(s, "volume", 100, 0, 100);
     voices = flag(s, "voices", 1);
+    /* The whole game in about a minute, to show it to someone. */
+    if (flag(s, "demo", 0)) {
+        c.hold_secs = 4;
+        c.gap_secs = 15;
+        c.nag_secs = 30;
+        c.reward_secs = 8;
+        c.surprise_secs = 120;
+    }
+    c.reading_secs = game.config.reading_secs;
     c.need_motion = flag(s, "need_motion", 0);
     c.motion_secs = number(s, "motion_minutes", 5, 0.5, 120) * 60;
     use_motion = flag(s, "use_motion", 1) || c.need_motion;
@@ -459,6 +468,7 @@ static gboolean tick(gpointer data) {
         checked = now + 90;
         Sound_Check();
     }
+    if (Sound_Interval() > 0) game.config.reading_secs = MIN(Sound_Interval(), 60);
     Game_Tick(&game, now);
     if (++bucket_secs >= 20) {
         if (history_len == HISTORY) memmove(history, history + 1, sizeof(double) * --history_len);
@@ -540,6 +550,7 @@ static void get_status(cJSON* in, cJSON* out) {
     cJSON_AddNumberToObject(out, "rewards", today.rewards);
     cJSON_AddNumberToObject(out, "surprises", today.surprises);
     cJSON_AddStringToObject(out, "sound_setup", Sound_State());
+    cJSON_AddNumberToObject(out, "reading_secs", Sound_Interval());
     cJSON_AddStringToObject(out, "light_setup", Lights_State());
     int ok;
     const char* speaker = Audio_Status(&ok);
@@ -562,7 +573,8 @@ static void do_control(cJSON* in, cJSON* out) {
     else if (strcmp(action, "pause") == 0) set_paused(1);
     else if (strcmp(action, "resume") == 0) set_paused(0);
     else if (strcmp(action, "stop") == 0) hush();
-    else if (strcmp(action, "setup_sound") == 0) Sound_Enable();
+    else if (strcmp(action, "setup_sound") == 0) Sound_Enable(5);
+    else if (strcmp(action, "setup_fast") == 0) Sound_Enable(1);
     else if (strcmp(action, "setup_lights") == 0) Lights_Add_Profiles();
     else if (strcmp(action, "play") == 0) {
         const char* id = text(in, "id");
@@ -604,6 +616,7 @@ static void get_mood(cJSON* in, cJSON* out) {
     cJSON_AddNumberToObject(out, "state", game.status);
     cJSON_AddNumberToObject(out, "light", game.light);
     cJSON_AddNumberToObject(out, "leq", last_sound && now - last_sound < 30 ? game.last_leq : 0);
+    cJSON_AddNumberToObject(out, "reading_secs", game.config.reading_secs);
     cJSON_AddItemToObject(out, "levels", cJSON_CreateDoubleArray(game.config.level_db, 3));
     double loud = 0, since = now - game.last_warning, gap = game.config.gap_secs - since;
     for (int i = 0; i < 3; i++)

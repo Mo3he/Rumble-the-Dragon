@@ -10,10 +10,11 @@
 
 #define CGI      "audioanalytics.cgi"
 #define PLUGIN   "SoundPressureLevel"
-#define INTERVAL 5
+#define SLOWEST  5
 
 static gint busy;
 static const char* volatile state = "unknown";
+static volatile double interval;
 
 static cJSON* get(cJSON* object, const char* key) { return cJSON_GetObjectItem(object, key); }
 
@@ -41,10 +42,16 @@ static cJSON* find(cJSON* reply, const char** device_id, const char** input_id) 
 static const char* judge(cJSON* settings) {
     cJSON* every = get(settings, "summaryEventInterval");
     if (!cJSON_IsTrue(get(settings, "enable"))) return "off";
-    return cJSON_IsNumber(every) && every->valuedouble <= INTERVAL ? "ok" : "slow";
+    return cJSON_IsNumber(every) && every->valuedouble <= SLOWEST ? "ok" : "slow";
 }
 
-static const char* look(int change) {
+static double interval_of(cJSON* settings) {
+    cJSON* every = get(settings, "summaryEventInterval");
+    return cJSON_IsNumber(every) ? every->valuedouble : 0;
+}
+
+/* want: seconds between readings, 0 to change nothing. */
+static const char* look(int want) {
     static const char* read_body = "{\"apiVersion\":\"1.0\",\"method\":\"getPluginsSettings\"}";
     const char *device = NULL, *input = NULL;
     cJSON* reply = call(read_body);
@@ -55,7 +62,8 @@ static const char* look(int change) {
         return "unsupported";
     }
     const char* now = judge(settings);
-    if (!change || strcmp(now, "ok") == 0) {
+    interval = interval_of(settings);
+    if (!want || (strcmp(now, "ok") == 0 && interval == want)) {
         cJSON_Delete(reply);
         return now;
     }
@@ -72,7 +80,7 @@ static const char* look(int change) {
     cJSON_AddStringToObject(p, "id", PLUGIN);
     cJSON* wanted = cJSON_AddObjectToObject(p, "settings");
     cJSON_AddBoolToObject(wanted, "enable", 1);
-    cJSON_AddNumberToObject(wanted, "summaryEventInterval", INTERVAL);
+    cJSON_AddNumberToObject(wanted, "summaryEventInterval", want);
     char* body = cJSON_PrintUnformatted(set);
     cJSON_Delete(set);
     cJSON_Delete(reply);
@@ -80,26 +88,29 @@ static const char* look(int change) {
     free(body);
 
     reply = call(read_body);
-    int ok = reply && strcmp(judge(find(reply, &device, &input)), "ok") == 0;
+    settings = reply ? find(reply, &device, &input) : NULL;
+    int ok = settings && strcmp(judge(settings), "ok") == 0 && interval_of(settings) == want;
+    if (settings) interval = interval_of(settings);
     cJSON_Delete(reply);
     if (!ok) return "failed";
-    syslog(LOG_INFO, "sound: turned on noise readings every %d s", INTERVAL);
+    syslog(LOG_INFO, "sound: turned on noise readings every %d s", want);
     return "ok";
 }
 
-static gpointer work(gpointer change) {
-    const char* result = look(change != NULL);
+static gpointer work(gpointer want) {
+    const char* result = look(GPOINTER_TO_INT(want));
     if (strcmp(result, state) != 0) syslog(LOG_INFO, "sound: noise readings are %s", result);
     state = result;
     g_atomic_int_set(&busy, 0);
     return NULL;
 }
 
-static void start(int change) {
+static void start(int want) {
     if (g_atomic_int_compare_and_exchange(&busy, 0, 1))
-        g_thread_unref(g_thread_new("sound-setup", work, GINT_TO_POINTER(change)));
+        g_thread_unref(g_thread_new("sound-setup", work, GINT_TO_POINTER(want)));
 }
 
 void Sound_Check(void) { start(0); }
-void Sound_Enable(void) { start(1); }
+void Sound_Enable(int every) { start(every); }
+double Sound_Interval(void) { return interval; }
 const char* Sound_State(void) { return state; }

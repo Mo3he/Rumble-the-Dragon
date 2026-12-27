@@ -91,6 +91,8 @@ summary{cursor:pointer;font-weight:600;min-height:32px}
   <label class="row"><span>Also use the motion sensor<small>Helps notice children who are playing very quietly</small></span><input type="checkbox" data-g="use_motion"></label>
 </section>
 <section><h2>Showrooms and shared spaces</h2>
+  <label class="row"><span>Demo mode<small>Shows the whole game in about a minute: he speaks after 4 seconds of noise, and 8 quiet seconds win a rainbow. Your own times return when you turn it off</small></span><input type="checkbox" data-g="demo"></label>
+  <div class="row" id="speed" hidden><span>Quicker reactions<small id="speedText"></small></span><button type="button" id="speedBtn"></button></div>
   <label class="row"><span>Play only when someone moved recently<small>Rumble stays quiet and dark until the motion sensor sees someone. Needs a device with a motion sensor</small></span><input type="checkbox" data-g="need_motion"></label>
   <label class="row"><span>Keep playing for<small>Minutes after the last movement. Motion sensors can miss people who stand still, so don't make it too short</small></span><input type="number" data-g="motion_minutes" min="0.5" max="120" step="0.5"></label>
 </section>
@@ -164,8 +166,14 @@ function setup(s){
   document.querySelector('[data-setup=setup_sound]').hidden=s.sound_setup=='unsupported';
 }
 document.querySelectorAll('[data-setup]').forEach(b=>b.onclick=async()=>{b.disabled=true;await control(b.dataset.setup);await new Promise(r=>setTimeout(r,2500));try{show(await api('status'))}catch(e){}b.disabled=false});
+function speed(s){
+  const fast=s.reading_secs>0&&s.reading_secs<5; $('speed').hidden=s.sound_setup!='ok';
+  $('speedText').textContent=fast?`The sound level now arrives every ${s.reading_secs==1?'second':s.reading_secs+' seconds'}, so the light and the live page follow the room closely.`:'The sound level arrives every 5 seconds. This changes Sound pressure level in the device\u2019s audio analytics to every second, which also affects anything else that uses those readings.';
+  $('speedBtn').textContent=fast?'Back to 5 seconds':'Every second'; $('speedBtn').dataset.act=fast?'setup_sound':'setup_fast';
+}
+$('speedBtn').onclick=async()=>{$('speedBtn').disabled=true;await control($('speedBtn').dataset.act);await new Promise(r=>setTimeout(r,2500));try{show(await api('status'))}catch(e){}$('speedBtn').disabled=false};
 function show(s){
-  last=s; setup(s);
+  last=s; setup(s); speed(s);
   $('state').textContent=s.status;
   const m=s.pause_left_min, left=m>=60?`${Math.floor(m/60)} h ${Math.floor(m%60)} min`:`${Math.floor(m)} min`;
   $('sub').textContent=!s.on?'The game is off.':s.paused?`Carries on by itself in ${left}.`:!s.in_hours?`Starts again at ${S?S.game.start:''}.`:s.state==3?'Plays when someone moves nearby.':s.state>=5&&s.state<=7?'Waiting for quiet voices.':'Listening for loud voices.';

@@ -1,3 +1,21 @@
+Rumble the Dragon has two parts with different terms:
+
+1. The audio clips (the voices and sound effects in app/clips, app/html/clips
+   and docs/audio, and in the clips and html/clips folders of the installed
+   app) are NOT covered by the BSD license below. They were made with
+   ElevenLabs (https://elevenlabs.io) and are subject to its terms:
+
+   - No commercial license for the clips is given. Whether commercial use is
+     allowed depends on the ElevenLabs plan they were made on. For commercial
+     use, replace them with your own.
+   - The clips may not be passed on as separate audio files or as part of a
+     sound library.
+
+2. Everything else is under the BSD 3-Clause License below, except the
+   third-party code listed in THIRD_PARTY_NOTICES.md.
+
+------------------------------------------------------------------------------
+
 BSD 3-Clause License
 
 Copyright (c) 2026, Weston Blieden
