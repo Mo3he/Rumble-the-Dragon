@@ -55,7 +55,7 @@ Turn on **Play only when someone moved recently** and Rumble stays quiet and dar
 
 ## The live page
 
-**Live page**, on the settings page, opens a full-screen Rumble for a TV or tablet. He opens his eyes, talks and wins his rainbow along with the real one in the device. Beside him it shows what the device hears, what the game decides and what it does, updated as it happens. **Hide details** leaves just the dragon.
+**Live page**, on the settings page, opens a full-screen Rumble for a TV or tablet. He opens his eyes, talks and wins his rainbow along with the real one in the device. Beside him it shows what the device hears, what the game decides and what it does, updated as it happens. **Hide details** leaves just the dragon. In full screen, the page keeps the screen from going to sleep.
 
 <img src="docs/img/live.png" alt="The live page: Rumble is awake and breathing fire at 88 dB, with the technical details beside him" width="640">
 

@@ -70,5 +70,26 @@ addEventListener('pointermove',wake); addEventListener('keydown',wake); wake();
 $('full').hidden=!document.documentElement.requestFullscreen;
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen().catch(()=>{});
 document.addEventListener('fullscreenchange',()=>put('full',document.fullscreenElement?'Leave full screen':'Full screen'));
-/* Keeps the screen on where the browser allows it. */
-const stay=()=>{if(!document.hidden) navigator.wakeLock?.request('screen').catch(()=>{})}; stay(); document.addEventListener('visibilitychange',stay);
+/* Keeps the screen on in full screen, also when the browser itself was made full
+ * screen, and always where pages cannot be. Browsers offer the wake lock only
+ * over https, and devices are mostly opened over http. There, a silent video
+ * nobody sees does the same: browsers do not let the screen sleep during one. */
+const big=matchMedia('(display-mode: fullscreen)'); let lock,film,drawing;
+function filmOn(){
+  if(!film){
+    const c=document.createElement('canvas'), x=c.getContext('2d'); if(!c.captureStream) return;
+    c.width=c.height=16; let n=0;
+    film=document.createElement('video'); film.id='film'; film.muted=true; film.playsInline=true; film.setAttribute('aria-hidden','true');
+    film.draw=()=>{x.fillStyle=n++%2?'#12302c':'#12302d';x.fillRect(0,0,16,16)}; film.draw();
+    film.srcObject=c.captureStream(2); document.body.append(film);
+  }
+  drawing||=setInterval(film.draw,500); film.play().catch(()=>{});
+}
+async function stay(){
+  const on=!document.hidden&&(!!document.fullscreenElement||big.matches||!document.documentElement.requestFullscreen);
+  if(!on){lock?.release().catch(()=>{});lock=null;film?.pause();clearInterval(drawing);drawing=0;return}
+  if(!navigator.wakeLock) return filmOn();
+  if(!lock||lock.released) try{lock=await navigator.wakeLock.request('screen')}catch(e){filmOn()}
+}
+for(const e of ['visibilitychange','fullscreenchange']) document.addEventListener(e,stay);
+big.addEventListener('change',stay); stay();
