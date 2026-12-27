@@ -106,7 +106,20 @@ static void demo_fits_in_a_minute(void) {
     CHECK(plays[CLIP_LEVEL3] == 1); CHECK(plays[CLIP_REWARD] == 1); CHECK(now - from < 45);
 }
 
+/* As measured on a D6310: the last reading with his voice in it comes up to 2 s
+ * after the clip (8 s here) plus one reading (5 s). */
+static void end_of_own_voice_is_not_noise(void) {
+    start();
+    while (total < 1) { now += 5; Game_Tick(&g, now); Game_Sound(&g, 73, now); }
+    double said = now;
+    double at[] = {5, 10, 15};
+    for (int i = 0; i < 3; i++) { now = said + at[i]; Game_Tick(&g, now); Game_Sound(&g, 82, now); }
+    CHECK(light == LIGHT_NONE);
+    CHECK(g.loud_since[0] < 0);
+}
+
 int main(void) {
+    end_of_own_voice_is_not_noise();
     dips_do_not_reset_the_hold(); light_answers_within_a_second(); one_bang_is_not_a_warning(); own_voice_ignored_every_second(); demo_fits_in_a_minute();
     nobody_near_means_silent(); visitor_starts_the_game(); visitor_may_stand_still(); long_motion_counts_until_its_end();
     leaving_does_not_cut_him_off(); need_motion_respects_pause(); five_minutes_by_default(); reward_counts_down();

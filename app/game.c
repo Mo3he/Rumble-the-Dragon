@@ -118,8 +118,9 @@ void Game_Set_Running(Game* g, int on, int paused, int in_hours, double now) {
 }
 
 void Game_Talked(Game* g, double secs, double now) {
-    /* The next reading still covers the end of the clip. */
-    double until = now + secs + g->config.reading_secs + 1;
+    /* The next reading still covers the end of the clip, and arrives late: on
+     * a D6310, up to 2 s after the clip's length plus one reading. */
+    double until = now + secs + g->config.reading_secs + 3;
     if (until > g->deaf_until) g->deaf_until = until;
     forget_loud(g);
     g->quiet_since = -1;
