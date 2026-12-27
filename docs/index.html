@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Rumble the Dragon</title>
-<meta name="description" content="A game for Axis devices that helps children keep the noise down.">
+<title>Rumble the Dragon for AXIS D6310</title>
+<meta name="description" content="A game for the AXIS D6310 Air Quality Sensor that helps children keep the noise down.">
 <meta property="og:title" content="Rumble the Dragon">
-<meta property="og:description" content="A game for Axis devices that helps children keep the noise down.">
+<meta property="og:description" content="A game for the AXIS D6310 Air Quality Sensor that helps children keep the noise down.">
 <meta property="og:image" content="https://mo3he.github.io/Rumble-the-Dragon/img/social.png">
 <style>
 :root{--night:#12302c;--ink:#f3f7ee;--soft:#bcd3c6;--gold:#f7c25a;--paper:#f6f4ea;--text:#1d2e28;--dim:#55665d;--rule:#d8d8c6}
@@ -24,6 +24,7 @@ nav a{text-decoration:none;padding:8px 0}
 .hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:30px;align-items:center;padding:26px 0 54px}
 h1{font-size:clamp(38px,6.2vw,64px);line-height:1.05;margin:0 0 16px;letter-spacing:-.02em;text-wrap:balance}
 .hero p{font-size:20px;color:var(--soft);margin:0;max-width:34ch}
+.hero .for{max-width:none;color:var(--gold);font-size:18px;font-weight:700;margin:0 0 12px}
 .stage{position:relative}
 .stage svg{width:100%;height:auto;display:block;overflow:visible}
 .hero .say{max-width:none;color:var(--ink);min-height:1.5em;margin:0 0 4px;font-size:24px;font-weight:700;line-height:1.4;text-align:center;text-wrap:balance}
@@ -68,8 +69,9 @@ footer{color:var(--dim);font-size:16px;padding:0 0 46px}
 <nav><span>Rumble the Dragon</span><a href="https://github.com/Mo3he/Rumble-the-Dragon">GitHub</a></nav>
 <div class="hero">
   <div>
+    <p class="for">Built for the AXIS D6310 Air Quality Sensor</p>
     <h1>Shhh. There's a dragon asleep in here.</h1>
-    <p>Rumble lives in an Axis device and wakes up when the room gets too loud. Children keep him asleep by keeping the noise down.</p>
+    <p>Rumble lives in the sensor and wakes up when the room gets too loud. Children keep him asleep by keeping the noise down.</p>
     <div class="row"><a class="btn gold" href="https://github.com/Mo3he/Rumble-the-Dragon/releases">Download the app</a><a class="btn" href="#how">How it works</a></div>
   </div>
   <div class="stage">
@@ -121,7 +123,7 @@ footer{color:var(--dim);font-size:16px;padding:0 0 46px}
 <ol><li>Install the app under <b>Apps</b> in the device's web page, and start it.</li>
 <li>Open it. Two buttons turn on the noise readings and add the dragon lights. The app changes nothing on the device unless you press them.</li>
 <li>Start with the volume low and raise it until it suits the room.</li></ol>
-<p>It needs a microphone, a speaker, a signaling light and AXIS OS 12.10 or later on a 64-bit device. It is made for and tested on the AXIS D6310 Air Quality Sensor. Other models have not been tried.</p>
+<p>You need an <strong>AXIS D6310 Air Quality Sensor</strong> with AXIS OS 12.10 or later. Other Axis devices with a microphone, speaker and light might run it, but none have been tried.</p>
 <p>The app reads the noise level only. It doesn't record, store or send any sound, and it works without the internet.</p></section>
 </main>
 <footer class="wrap">An independent project, not made, endorsed or supported by Axis Communications AB. Voices and sound effects made with ElevenLabs, not licensed for commercial use or for reuse as separate files. Screenshots show sample data.</footer>

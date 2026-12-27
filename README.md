@@ -1,6 +1,8 @@
 # Rumble the Dragon
 
-A game for Axis devices that helps children keep the noise down. Rumble the dragon is asleep in the device. Get too loud and he stirs, wakes up, and asks for softer voices. Go quiet again and you earn a rainbow.
+**Built for the AXIS D6310 Air Quality Sensor.**
+
+A game that helps children keep the noise down. Rumble the dragon is asleep in the sensor. Get too loud and he stirs, wakes up, and asks for softer voices. Go quiet again and you earn a rainbow.
 
 <img src="docs/img/asleep.png" alt="The app's page: Rumble is fast asleep, above a graph of the last hour's noise" width="560">
 
@@ -22,8 +24,9 @@ A game for Axis devices that helps children keep the noise down. Rumble the drag
 
 ## What you need
 
-- An Axis device with a **microphone, speaker and signaling light**, a 64-bit processor (`aarch64`) and AXIS OS 12.10 or later.
-- It is made for and tested on the **AXIS D6310 Air Quality Sensor** with AXIS OS 13.0. Other models have not been tried.
+- An **AXIS D6310 Air Quality Sensor** with AXIS OS 12.10 or later. It is tested with AXIS OS 13.0.
+
+The game uses the sensor's microphone, speaker, light and motion sensor. Other 64-bit (`aarch64`) Axis devices with a microphone, speaker and signaling light might run it, but none have been tried.
 
 ## Install
 
