@@ -60,7 +60,8 @@ td:first-child{font-weight:700;width:42%}
 .shots{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
 figure{margin:0}figcaption{color:var(--dim);font-size:16px;margin-top:8px}
 ol{padding-left:22px;max-width:62ch}li{margin-bottom:8px}
-footer{color:var(--dim);font-size:16px;padding:0 0 46px}
+footer{color:var(--dim);font-size:16px;border-top:1px solid var(--rule);padding:26px 0 46px}
+footer .links{flex-direction:row;justify-content:flex-start;padding:0 0 12px;color:var(--text)}footer .links a:hover{text-decoration:underline}footer p{max-width:75ch;margin:0 0 8px}
 @media (max-width:760px){nav{flex-direction:column;align-items:flex-start;gap:2px}.links{gap:0 18px}.hero,.two,.shots{grid-template-columns:1fr}.hero{padding-top:8px}td{display:block;width:auto!important;border:0;padding:0 0 4px}tr{display:block;border-top:1px solid var(--rule);padding:12px 0}main section{padding:44px 0}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}.z{opacity:1}}
 </style>
@@ -131,7 +132,11 @@ footer{color:var(--dim);font-size:16px;padding:0 0 46px}
 <p>Rumble is an ACAP, an app that runs on the Axis device itself. My free <a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">ACAP tutorials</a> take you from your first app to computer vision, on Windows, Linux or macOS.</p>
 <p>My other apps for Axis devices are at <a href="https://axis.mohome.net/">axis.mohome.net</a>.</p></section>
 </main>
-<footer class="wrap">An independent project, not made, endorsed or supported by Axis Communications AB. Voices and sound effects made with ElevenLabs, not licensed for commercial use or for reuse as separate files. Screenshots show sample data.</footer>
+<footer class="wrap">
+<nav class="links" aria-label="More"><a href="https://github.com/Mo3he/Rumble-the-Dragon">GitHub</a><a href="https://github.com/Mo3he/Rumble-the-Dragon/issues">Report an issue</a><a href="https://axis.mohome.net/Axis_ACAP_Tutorials/">Learn ACAP</a><a href="https://axis.mohome.net/">All projects</a><a href="https://axis.mohome.net/about/">About &amp; contact</a></nav>
+<p>&copy; 2026 Weston Blieden. Code under the <a href="https://github.com/Mo3he/Rumble-the-Dragon/blob/main/LICENSE">BSD 3-Clause License</a>. Voices and sound effects made with ElevenLabs, not licensed for commercial use or for reuse as separate files.</p>
+<p>An independent project, not made, endorsed or supported by Axis Communications AB. Screenshots show sample data.</p>
+</footer>
 <script>
 const $=i=>document.getElementById(i), cave=$('cave'), db=$('db'), say=$('say');
 const words=['Zzz… five more minutes…','Mmm? A little quieter, please…','Hey! Who\u2019s waking me up?','Raaawr! I\u2019m awake!'];
